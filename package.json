@@ -1,0 +1,14 @@
+{
+  "name": "pokemon-go",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pokemon Go clone - fullstack app (React + TypeScript frontend, Node.js port of the Symfony API)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix server start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "seed": "npm --prefix server run seed"
+  }
+}

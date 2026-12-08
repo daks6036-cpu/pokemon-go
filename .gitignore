@@ -1,1 +1,28 @@
 ignorables/*
+
+# Dependencies
+node_modules/
+server/node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+dev-dist/
+dist/
+
+# Runtime data (SQLite database + uploaded files)
+server/data/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Env files
+.env
+frontend/src/env.ts
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store

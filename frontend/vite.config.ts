@@ -1,21 +1,22 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import mkcert from 'vite-plugin-mkcert';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
-    mkcert(),
     VitePWA({
       registerType: 'autoUpdate',
-      devOptions: {
-        enabled: true
-      },
       injectRegister: 'script',
+      devOptions: {
+        enabled: false
+      },
       workbox: {
         globPatterns: ['**/*'],
+        // 3D models (~86 MB) are loaded on demand by Three.js, precaching them
+        // would make the service worker install unusably slow.
+        globIgnores: ['models/**'],
         maximumFileSizeToCacheInBytes: 500000000
       },
       strategies: 'generateSW',
@@ -42,18 +43,15 @@ export default defineConfig({
   ],
 
   server: {
-    https: true,
-    port: 3000,
+    port: 5173,
     host: '0.0.0.0',
     proxy: {
       '/api': {
-        target: 'https://127.0.0.1:8000',
-        secure: false
+        target: 'http://127.0.0.1:3000',
+        changeOrigin: true
       },
       '/.well-known/mercure': {
-        target: 'http://localhost:8080',
-        rewrite: (path) => path.replace(/^\/\.well-known\/mercure\//, ''),
-        secure: false
+        target: 'http://127.0.0.1:3000'
       }
     }
   }

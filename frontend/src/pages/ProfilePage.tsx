@@ -51,8 +51,7 @@ function ProfilePage() {
           'Content-Type': 'multipart/form-data'
         }
       });
-      setLocalUser(res.data);
-      setLocalUser(res.data);
+      setLocalUser(res.data.player ?? res.data);
       makeNotification({
         message: res.data.message,
         type: 'success',

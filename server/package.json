@@ -1,0 +1,20 @@
+{
+  "name": "pokemon-go-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Node.js port of the Symfony backend for the Pokemon Go clone",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --experimental-sqlite src/index.js",
+    "dev": "node --experimental-sqlite --watch src/index.js",
+    "seed": "node --experimental-sqlite src/seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

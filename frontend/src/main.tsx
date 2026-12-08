@@ -2,7 +2,6 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Suspense } from 'react';
 import './index.css';
-import { GoogleMapsLoaderProvider } from './context/GoogleMapsLoaderContext';
 import { RouterProvider } from 'react-router-dom';
 import routes from './routes';
 import { AppContextProvider } from './context/AppContext';
@@ -50,15 +49,13 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <OfflinePage />
   ) : (
     <AuthContextProvider>
-      <GoogleMapsLoaderProvider>
-        <AppContextProvider>
-          <ThemeProvider theme={theme}>
-            <Suspense fallback={<PokemonProgress />}>
-              <RouterProvider router={routes} />
-            </Suspense>
-          </ThemeProvider>
-        </AppContextProvider>
-      </GoogleMapsLoaderProvider>
+      <AppContextProvider>
+        <ThemeProvider theme={theme}>
+          <Suspense fallback={<PokemonProgress />}>
+            <RouterProvider router={routes} />
+          </Suspense>
+        </ThemeProvider>
+      </AppContextProvider>
     </AuthContextProvider>
   )
 );

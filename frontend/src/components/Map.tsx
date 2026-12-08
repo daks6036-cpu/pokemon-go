@@ -1,119 +1,85 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useGoogleMapsLoader } from '../context/GoogleMapsLoaderContext';
-import { useAppContext } from '../context/AppContext';
+import React, { useEffect, useRef } from 'react';
+import { MapContainer, Marker, TileLayer } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { IoMdLocate } from 'react-icons/io';
-import { Spawn } from '../types/Spawn';
-import { useSpawnsContext } from '../context/SpawnsContext';
+import { useAppContext } from '../context/AppContext';
 import { useSpawns } from '../Layouts/MainLayout';
+
+const userIcon = L.icon({
+  iconUrl: '/images/userLocation.png',
+  iconSize: [25, 25],
+  iconAnchor: [12.5, 15.5]
+});
+
+const spawnIcon = L.icon({
+  iconUrl: '/images/spawnMarker.png',
+  iconSize: [32, 50],
+  iconAnchor: [16, 50]
+});
+
+const DEFAULT_CENTER: [number, number] = [29.3909, 76.9635];
+
+/**
+ * Interactive map showing the player position and the nearby spawns.
+ * Uses Leaflet + OpenStreetMap tiles so no API key is required.
+ */
 const WebMap: React.FC = () => {
-  const googleMapsRef = useRef<typeof google.maps>();
-  const mapRef = useRef<google.maps.Map>();
-  const loader = useGoogleMapsLoader();
-  const userMarkerRef = useRef<google.maps.Marker>();
   const { geoLocationPosition } = useAppContext() as {
     geoLocationPosition: GeolocationPosition;
   };
-  const mapOptions = {
-    center: {
-      lat: geoLocationPosition?.coords?.latitude,
-      lng: geoLocationPosition?.coords?.longitude
-    },
-    zoom: 16,
-    streetViewControl: false,
-    mapTypeControl: false,
-    fullscreenControl: false
-  };
-  const handleLocateClick = useCallback(() => {
-    if (userMarkerRef.current && mapRef.current) {
-      mapRef.current.panTo(userMarkerRef.current.getPosition()!);
-    }
-  }, []);
+  const spawns = useSpawns();
+  const mapRef = useRef<L.Map | null>(null);
+  const userMarkerRef = useRef<L.Marker | null>(null);
+
+  const center: [number, number] = [
+    geoLocationPosition?.coords?.latitude ?? DEFAULT_CENTER[0],
+    geoLocationPosition?.coords?.longitude ?? DEFAULT_CENTER[1]
+  ];
 
   useEffect(() => {
-    loader.load().then(async (google) => {
-      mapRef.current = new google.maps.Map(
-        document.getElementById('map') as HTMLElement,
-        {
-          ...mapOptions,
-          mapId: '29b1e9be7c81fd4a',
-          gestureHandling: 'greedy',
-          zoomControlOptions: {
-            position: google.maps.ControlPosition.TOP_LEFT
-          }
-        }
-      );
-
-      googleMapsRef.current = google.maps;
-      const Marker = google.maps.Marker;
-      userMarkerRef.current = new Marker({
-        position: {
-          lat: geoLocationPosition?.coords?.latitude,
-          lng: geoLocationPosition?.coords?.longitude
-        },
-
-        icon: {
-          url: '/images/userLocation.png',
-          scaledSize: new google.maps.Size(25, 25),
-          origin: new google.maps.Point(0, 0),
-          anchor: new google.maps.Point(12.5, 15.5)
-        },
-        map: mapRef.current
-      });
-    });
-  }, [loader]);
-
-  useCharactersOnMap(mapRef, googleMapsRef);
-
-  useEffect(() => {
-    if (geoLocationPosition && mapRef.current && userMarkerRef.current) {
-      userMarkerRef.current.setPosition({
-        lat: geoLocationPosition?.coords?.latitude,
-        lng: geoLocationPosition?.coords?.longitude
-      });
+    if (userMarkerRef.current && geoLocationPosition) {
+      userMarkerRef.current.setLatLng(center);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geoLocationPosition]);
+
+  const handleLocateClick = () => {
+    if (mapRef.current && userMarkerRef.current) {
+      mapRef.current.panTo(userMarkerRef.current.getLatLng());
+    }
+  };
 
   return (
     <div className='wrapper h-full w-full relative'>
-      <div className='h-full w-full' id='map'></div>
+      <MapContainer
+        center={center}
+        zoom={16}
+        zoomControl={true}
+        className='h-full w-full'
+        ref={mapRef}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        />
+        {geoLocationPosition && (
+          <Marker position={center} icon={userIcon} ref={userMarkerRef} />
+        )}
+        {spawns?.map((spawn) => (
+          <Marker
+            key={spawn.id}
+            position={[spawn.latitude, spawn.longitude]}
+            icon={spawnIcon}
+          />
+        ))}
+      </MapContainer>
       <IoMdLocate
-        className='absolute top-4 right-2  bg-white rounded-full p-2 h-10 w-10 cursor-pointer text-primary'
+        className='absolute top-4 right-2 bg-white rounded-full p-2 h-10 w-10 cursor-pointer text-primary z-[1100]'
         onClick={handleLocateClick}
       />
     </div>
   );
-};
-
-const useCharactersOnMap = (
-  mapRef: React.MutableRefObject<google.maps.Map | undefined>,
-  googleMapApiRef: React.MutableRefObject<typeof google.maps | undefined>
-) => {
-  const characters = useSpawns();
-  const markersRef = useRef<google.maps.Marker[]>([]);
-  useEffect(() => {
-    if (mapRef.current && googleMapApiRef.current && characters) {
-      markersRef.current.forEach((marker) => {
-        marker.setMap(null);
-      });
-      markersRef.current = [];
-      characters.forEach((character) => {
-        const marker = new googleMapApiRef.current!.Marker({
-          position: {
-            lat: character.latitude,
-            lng: character.longitude
-          },
-          icon: {
-            url: '/images/spawnMarker.png',
-            scaledSize: new googleMapApiRef.current!.Size(32, 50),
-            origin: new googleMapApiRef.current!.Point(0, 0),
-            anchor: new googleMapApiRef.current!.Point(16, 50)
-          },
-          map: mapRef.current
-        });
-        markersRef.current.push(marker);
-      });
-    }
-  }, [characters, googleMapApiRef.current, mapRef.current]);
 };
 
 export default WebMap;

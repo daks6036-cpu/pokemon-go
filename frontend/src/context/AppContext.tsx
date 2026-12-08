@@ -62,20 +62,35 @@ export const AppContextProvider: React.FC<React.PropsWithChildren> = ({
   >([]);
 
   useEffect(() => {
+    // Fallback position (Panipat) so the app stays usable when the browser
+    // has no geolocation or the user denies the permission.
+    const fallbackPosition = {
+      coords: {
+        latitude: 29.3909,
+        longitude: 76.9635,
+        accuracy: 100,
+        altitude: null,
+        altitudeAccuracy: null,
+        heading: null,
+        speed: null
+      },
+      timestamp: Date.now()
+    } as GeolocationPosition;
+
     if ('geolocation' in navigator) {
       navigator.geolocation.watchPosition(
         (position) => {
           setGeolocationPosition(position);
         },
         () => {
-          setGeolocationPosition(null);
+          setGeolocationPosition(fallbackPosition);
         },
         {
           enableHighAccuracy: true
         }
       );
     } else {
-      setGeolocationPosition(null);
+      setGeolocationPosition(fallbackPosition);
     }
   }, []);
 
