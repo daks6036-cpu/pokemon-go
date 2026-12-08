@@ -126,7 +126,7 @@ const MainLayout: React.FC = () => {
     };
   }, []);
 
-  if (!token) return <Navigate to='/login' />;
+  if (!token || !user) return <PokemonProgress />;
 
   if (!user.playerTag) {
     return <Navigate to={'/dashboard'} />;

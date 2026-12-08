@@ -33,7 +33,10 @@ npm run build           # build the frontend into frontend/dist
 npm start               # start the app on http://localhost:3000
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. There is **no sign-in screen**: the first time the
+app loads it silently creates a persistent guest player account (stored in the
+browser's localStorage) and you can play immediately. The player tag can be
+changed later on the profile page.
 
 Development mode (hot reload frontend + API proxy):
 
@@ -60,16 +63,17 @@ npm run build && npm start`. Set `PORT` to change the listening port.
 The database is created automatically on first start and seeded with:
 
 - **Admin**: `admin@pokemongo.com` / `admin123` (override with `ADMIN_EMAIL` /
-  `ADMIN_PASSWORD` env vars). The admin dashboard (`/dashboard`) lets you add
-  spawns manually.
+  `ADMIN_PASSWORD` env vars). Admin routes (creating pokemons, broadcasting
+  notifications, ...) are API-only — there is no admin sign-in screen.
 - **Pokemon**: Bulbasaur, Charmander and Eevee (more can be created through the
   API, see below).
 - **Spawns**: 12 spawns around Panipat, Haryana (the home location used for
   seeding). The home location can be changed in `server/src/db.js`.
+- **Players**: every visitor is signed in automatically as a guest player, so
+  no account has to be created up front.
 
-Players register through the app (`/register`). While playing, the app calls
-`/api/spawn/auto` every 5 minutes, which creates a new spawn within 200 m of
-the player's position.
+While playing, the app calls `/api/spawn/auto` every 5 minutes, which creates a
+new spawn within 200 m of the player's position.
 
 ## Feature map
 
@@ -82,8 +86,6 @@ the player's position.
 | Pokedex                    | `/pokedex`                                |
 | Capture statistics         | `/insights`                               |
 | Profile / avatar           | `/profile`                                |
-| Admin spawn dashboard      | `/dashboard`                              |
-| Login / Register           | `/login`, `/register`                     |
 
 ## HTTP API (selected routes)
 
@@ -127,7 +129,7 @@ Real-time topics:
 | `PORT`           | `3000`                       | HTTP port                        |
 | `HOST`           | `0.0.0.0`                    | Bind address                     |
 | `JWT_SECRET`     | `pokemon-go-dev-secret...`   | JWT signing secret               |
-| `JWT_TTL`        | `7d`                         | Token lifetime                   |
+| `JWT_TTL`        | `365d`                       | Session lifetime (no re-sign-in) |
 | `ADMIN_EMAIL`    | `admin@pokemongo.com`        | Seeded admin email               |
 | `ADMIN_PASSWORD` | `admin123`                   | Seeded admin password            |
 | `DATA_DIR`       | `server/data`                | SQLite + uploads directory       |

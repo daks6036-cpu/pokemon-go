@@ -3,7 +3,9 @@ import bcrypt from 'bcryptjs';
 import db from './db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'pokemon-go-dev-secret-change-me';
-const JWT_TTL = process.env.JWT_TTL || '7d';
+// Long-lived sessions: the app signs visitors in automatically, so there is
+// no re-authentication screen when the token expires.
+const JWT_TTL = process.env.JWT_TTL || '365d';
 
 export function hashPassword(plain) {
   return bcrypt.hashSync(plain, 10);

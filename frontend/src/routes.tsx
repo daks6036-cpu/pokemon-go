@@ -1,23 +1,8 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import React from 'react';
 import { lazy } from 'react';
-/* import MainLayout from './Layouts/MainLayout';
-import ProfilePage from './pages/ProfilePage';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Leaderboard from './pages/Leaderboard';
-import MainPage from './pages/MainPage';
-import DashboardPage from './pages/DashboardPage';
-import PokemonPage from './pages/PokemonPage';
-import StatPage from './pages/StatPage';
-import ErrorPage from './pages/ErrorPage';
-import PokedexPage from './pages/PokedexPage';
-import NotificationsPage from './pages/NotificationsPage';
- */
 const MainLayout = lazy(() => import('./Layouts/MainLayout'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const MainPage = lazy(() => import('./pages/MainPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -63,21 +48,16 @@ const routes = createBrowserRouter([
     ]
   },
   {
-    path: '/',
-    children: [
-      {
-        path: 'login',
-        element: <Login />
-      },
-      {
-        path: 'register',
-        element: <Register />
-      }
-    ]
-  },
-  {
     path: 'dashboard',
     element: <DashboardPage />
+  },
+  {
+    path: 'login',
+    element: <Navigate to='/' replace />
+  },
+  {
+    path: 'register',
+    element: <Navigate to='/' replace />
   },
   {
     path: '*',
