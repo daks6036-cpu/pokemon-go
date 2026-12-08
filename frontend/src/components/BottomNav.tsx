@@ -58,6 +58,7 @@ const BottomNav: React.FC = () => {
         position: 'fixed',
         bottom: 0,
         width: '100vw',
+        zIndex: 1100,
         backgroundColor: palette.primary.dark
       }}
       showLabels

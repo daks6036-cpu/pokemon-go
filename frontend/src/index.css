@@ -1,6 +1,18 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Leaflet's panes use z-index 200-700 but .leaflet-container creates no
+ * stacking context, so the map would paint over the fixed bottom dock and the
+ * overlays. Confining the map to a stacking context at z-index 0 keeps every
+ * fixed UI element above it.
+ */
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+}
+
 .rotation-pad {
   position: absolute;
 }
